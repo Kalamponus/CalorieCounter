@@ -7,6 +7,10 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "CalorieCounter", "CalorieCo
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Contracts", "..\Contracts\Contracts.csproj", "{5CF253F4-E1DF-41D6-AB6A-226811C0811B}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AuthService", "..\AuthService\AuthService.csproj", "{D77F981C-281C-40BC-983E-065039AD9271}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AuthServiceContracts", "..\AuthServiceContracts\AuthServiceContracts.csproj", "{91BEF1BC-3F8E-4638-9972-4F5993C840D2}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -21,6 +25,14 @@ Global
 		{5CF253F4-E1DF-41D6-AB6A-226811C0811B}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{5CF253F4-E1DF-41D6-AB6A-226811C0811B}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{5CF253F4-E1DF-41D6-AB6A-226811C0811B}.Release|Any CPU.Build.0 = Release|Any CPU
+		{D77F981C-281C-40BC-983E-065039AD9271}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{D77F981C-281C-40BC-983E-065039AD9271}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{D77F981C-281C-40BC-983E-065039AD9271}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{D77F981C-281C-40BC-983E-065039AD9271}.Release|Any CPU.Build.0 = Release|Any CPU
+		{91BEF1BC-3F8E-4638-9972-4F5993C840D2}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{91BEF1BC-3F8E-4638-9972-4F5993C840D2}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{91BEF1BC-3F8E-4638-9972-4F5993C840D2}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{91BEF1BC-3F8E-4638-9972-4F5993C840D2}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
