@@ -24,7 +24,7 @@ namespace CalorieCounter.Application.UseCases.UserCases.Commands
             if (user is null)
                 return Error.NotFound(UserErrorCodes.NotFound, $"Couldn't find user {request.Id}");
 
-            FluentResults.Result result = user.UpdateGeneralUserData(request.Name, request.Age, request.Gender, request.Height, request.Weight, request.PhysicalActivityLevel);
+            FluentResults.Result result = user.UpdateGeneralUserData(request.Name, request.Age, request.Gender, request.Height, request.Weight, request.PhysicalActivityLevel, request.TargetWeight);
 
             if (result.IsFailed)
             {
@@ -35,9 +35,9 @@ namespace CalorieCounter.Application.UseCases.UserCases.Commands
                 return errors;
             }
 
-            bool areChangesSaved = await _userContext.SaveChangesAsync(cancellationToken) > 0;
+            await _userContext.SaveChangesAsync(cancellationToken);
 
-            return areChangesSaved ? user.MapToDto() : Error.Unexpected(UserErrorCodes.Unexpected, $"Couldn't save general data changes to user {user.Id} even though the data was validated");
+            return user.MapToDto();
         }
     }
 }

@@ -12,5 +12,6 @@ namespace CalorieCounter.Application.UseCases.UserCases.Commands
         Gender Gender,
         float Weight,
         float Height,
-        PhysicalActivityLevel PhysicalActivityLevel) : IRequest<ErrorOr<UserDto>>;
+        PhysicalActivityLevel PhysicalActivityLevel,
+        float? TargetWeight) : IRequest<ErrorOr<UserDto>>;
 }

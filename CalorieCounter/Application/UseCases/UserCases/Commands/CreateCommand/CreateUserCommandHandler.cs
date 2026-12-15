@@ -19,7 +19,7 @@ namespace CalorieCounter.Application.UseCases.UserCases.Commands
 
         public async Task<ErrorOr<UserDto>> Handle(CreateUserCommand request, CancellationToken cancellationToken)
         {
-            FluentResults.Result<User> userCreationResult = User.RegisterNewUserData(Guid.NewGuid(), request.Name, request.Age, request.Gender, request.Height, request.Weight, request.PhysicalActivityLevel);
+            FluentResults.Result<User> userCreationResult = User.RegisterNewUserData(Guid.NewGuid(), request.Name, request.Age, request.Gender, request.Height, request.Weight, request.PhysicalActivityLevel, request.TargetWeight);
 
             if (userCreationResult.IsFailed)
             {
@@ -33,9 +33,9 @@ namespace CalorieCounter.Application.UseCases.UserCases.Commands
             User user = userCreationResult.Value;
 
             await _userContext.AddAsync(user, cancellationToken);
-            int changes = await _userContext.SaveChangesAsync(cancellationToken);
+            await _userContext.SaveChangesAsync(cancellationToken);
 
-            return changes > 0 ? user.MapToDto() : Error.Unexpected(UserErrorCodes.Unexpected, $"Couldn't create user {user.Id} even though the data was validated)");
+            return user.MapToDto();
         }
     }
 }

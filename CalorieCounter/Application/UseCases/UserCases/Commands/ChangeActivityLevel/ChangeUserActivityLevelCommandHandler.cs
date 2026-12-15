@@ -26,9 +26,18 @@ namespace CalorieCounter.Application.UseCases.UserCases.Commands
 
             FluentResults.Result result = user.ChangePhysicalActivity(request.PhysicalActivityLevel);
 
-            bool areChangesSaved = await _userContext.SaveChangesAsync(cancellationToken) > 0;
+            if (result.IsFailed)
+            {
+                List<Error> errors = result.Errors
+                    .Select(e => Error.Validation(UserErrorCodes.UpdateFailed, e.Message))
+                    .ToList();
 
-            return areChangesSaved ? user.MapToDto() : Error.Unexpected(UserErrorCodes.Unexpected, $"Couldn't save general data changes to user {user.Id} even though the data was validated");
+                return errors;
+            }
+
+            await _userContext.SaveChangesAsync(cancellationToken);
+
+            return user.MapToDto();
         }
     }
 }

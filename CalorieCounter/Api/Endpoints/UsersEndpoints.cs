@@ -30,6 +30,7 @@ namespace CalorieCounter.Api.Endpoints
         private async static Task
             <Results<Ok<UserResponse>,
                 NotFound,
+                BadRequest<IEnumerable<string>>,
                 ProblemHttpResult>>
         GetUser(Guid id, IMediator mediator)
         {
@@ -40,8 +41,10 @@ namespace CalorieCounter.Api.Endpoints
             {
                 if (commandResult.FirstError.Type == ErrorType.NotFound)
                     return TypedResults.NotFound();
+                else if (commandResult.FirstError.Type == ErrorType.Validation)
+                    return TypedResults.BadRequest(commandResult.Errors.Select(e => e.Description));
                 else
-                    return TypedResults.Problem(commandResult.FirstError.Description);
+                    return TypedResults.Problem(); // Write errors into internal server logs
             }
 
             UserResponse response = commandResult.Value.MapToResponse();
@@ -52,10 +55,16 @@ namespace CalorieCounter.Api.Endpoints
         private async static Task
             <Results<Created<UserResponse>,
                 BadRequest<IEnumerable<string>>,
+                ValidationProblem,
                 Conflict<IEnumerable<string>>>>
         CreateUser(CreateUserRequest request, IMediator mediator)
         {
-            CreateUserCommand command = new(request.Name, request.Age, request.Gender.MapToDomain(), request.Weight, request.Height, request.PhysicalActivityLevel.MapToDomain());
+            IEnumerable<string> errors = ValidateUserEnums(request.Gender, request.PhysicalActivityLevel);
+
+            if (errors.Any())
+                return TypedResults.BadRequest(errors);
+
+            CreateUserCommand command = new(request.Name, request.Age, request.Gender.MapToDomain(), request.Weight, request.Height, request.PhysicalActivityLevel.MapToDomain(), request.TargetWeight);
             ErrorOr<UserDto> commandResult = await mediator.Send(command);
 
             if (commandResult.IsError)
@@ -63,7 +72,7 @@ namespace CalorieCounter.Api.Endpoints
                 IEnumerable<string> errorDescriptions = commandResult.Errors.Select(e => e.Description);
 
                 if (commandResult.FirstError.Type == ErrorType.Validation)
-                    return TypedResults.BadRequest(errorDescriptions);
+                    return TypedResults.BadRequest(errorDescriptions); // Change to validation problem
                 else if (commandResult.FirstError.Type == ErrorType.Conflict)
                     return TypedResults.Conflict(errorDescriptions);
             }
@@ -100,7 +109,12 @@ namespace CalorieCounter.Api.Endpoints
                 ProblemHttpResult>>
         UpdateUserGeneralData(Guid id, UpdateUserGeneralDataRequest request, IMediator mediator)
         {
-            UpdateUserGeneralDataCommand command = new(id, request.Name, request.Age, request.Gender.MapToDomain(), request.Weight, request.Height, request.PhysicalActivityLevel.MapToDomain());
+            IEnumerable<string> errors = ValidateUserEnums(request.Gender, request.PhysicalActivityLevel);
+
+            if (errors.Any())
+                return TypedResults.BadRequest(errors);
+
+            UpdateUserGeneralDataCommand command = new(id, request.Name, request.Age, request.Gender.MapToDomain(), request.Weight, request.Height, request.PhysicalActivityLevel.MapToDomain(), request.TargetWeight);
             ErrorOr<UserDto> commandResult = await mediator.Send(command);
 
             if (commandResult.IsError)
@@ -168,6 +182,21 @@ namespace CalorieCounter.Api.Endpoints
                 default:
                     return TypedResults.Problem(commandResult.FirstError.Description);
             }
+        }
+
+        private static List<string> ValidateUserEnums(
+            Contracts.Common.Gender gender,
+            Contracts.Common.PhysicalActivityLevel activityLevel)
+        {
+            List<string> errors = [];
+
+            if (!Enum.IsDefined(gender))
+                errors.Add($"Unknown gender index: {(int)gender}");
+
+            if (!Enum.IsDefined(activityLevel))
+                errors.Add($"Unknown activity level index: {(int)activityLevel}");
+
+            return errors;
         }
     }
 }

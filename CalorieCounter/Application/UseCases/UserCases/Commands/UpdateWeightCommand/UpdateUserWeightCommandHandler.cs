@@ -35,9 +35,9 @@ namespace CalorieCounter.Application.UseCases.UserCases.Commands
                 return errors;
             }
 
-            bool areChangesSaved = await _userContext.SaveChangesAsync(cancellationToken) > 0;
+            await _userContext.SaveChangesAsync(cancellationToken);
 
-            return areChangesSaved ? user.MapToDto() : Error.Unexpected(UserErrorCodes.Unexpected, $"Couldn't save weight changes to user {user.Id} even though the data was validated");
+            return user.MapToDto();
         }
     }
 }
