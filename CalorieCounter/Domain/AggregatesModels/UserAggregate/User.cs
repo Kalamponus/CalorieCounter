@@ -82,9 +82,9 @@ namespace CalorieCounter.Domain.AggregatesModels
             return Result.Fail(errorMessage);
         }
 
-        public Result SetTargetWeight(float targetWeight)
+        public Result SetTargetWeight(float? targetWeight)
         {
-            if (!ValidateTargetWeight(targetWeight, Height, out List<IError> errors))
+            if (targetWeight is not null && !ValidateTargetWeight(targetWeight.Value, Height, out List<IError> errors))
                 return Result.Fail(errors);
 
             TargetWeight = targetWeight;
@@ -151,7 +151,7 @@ namespace CalorieCounter.Domain.AggregatesModels
         {
             errorMessage = string.Empty;
 
-            if (height <= 0 || height > MaxHeight)
+            if (!float.IsFinite(height) || height <= 0 || height > MaxHeight)
             {
                 errorMessage = $"Height must be greater than zero and less than or equal to {MaxHeight}.";
                 return false;
@@ -164,7 +164,7 @@ namespace CalorieCounter.Domain.AggregatesModels
         {
             errorMessage = string.Empty;
 
-            if (weight <= 0 || weight > MaxWeight)
+            if (!float.IsFinite(weight) || weight <= 0 || weight > MaxWeight)
             {
                 errorMessage = $"Weight must be greater than zero and less than or equal to {MaxWeight}.";
                 return false;
@@ -181,7 +181,7 @@ namespace CalorieCounter.Domain.AggregatesModels
                 errors.Add(new Error(weightErrorMessage));
 
             float heightInMeters = height / 100f;
-            float bmi = targetWeight / (heightInMeters * heightInMeters);
+            float bmi = MathF.Round(targetWeight / (heightInMeters * heightInMeters), 1);
 
             if (bmi < MinHealthyBodyMassIndex)
                 errors.Add(new Error("Target weight must be healthy."));

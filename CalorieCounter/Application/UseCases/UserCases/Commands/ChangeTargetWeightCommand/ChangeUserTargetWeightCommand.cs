@@ -6,5 +6,5 @@ namespace CalorieCounter.Application.UseCases.UserCases.Commands
 {
     public record ChangeUserTargetWeightCommand(
         Guid Id,
-        float TargetWeight) : IRequest<ErrorOr<UserDto>>;
+        float? TargetWeight) : IRequest<ErrorOr<UserDto>>;
 }
