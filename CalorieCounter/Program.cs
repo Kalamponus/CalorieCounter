@@ -3,8 +3,8 @@ using Serilog;
 using CalorieCounter.Application;
 using CalorieCounter.Persistence;
 using FluentValidation;
-using CalorieCounter.Application.Behaviours;
 using System.Reflection;
+using CalorieCounter.Application.Behaviours;
 
 Log.Logger = new LoggerConfiguration()
     .Enrich.FromLogContext()

@@ -31,12 +31,13 @@ namespace CalorieCounter.Application.UseCases.UserCases.Commands
                 List<Error> errors = result.Errors
                     .Select(e => Error.Validation(UserErrorCodes.UpdateFailed, e.Message))
                     .ToList();
+
                 return errors;
             }
 
-            bool areChangesSaved = await _userContext.SaveChangesAsync(cancellationToken) > 0;
+            await _userContext.SaveChangesAsync(cancellationToken);
 
-            return areChangesSaved ? user.MapToDto() : Error.Unexpected(UserErrorCodes.Unexpected, $"Couldn't save name changes to user {user.Id} even though the data was validated");
+            return user.MapToDto();
         }
     }
 }

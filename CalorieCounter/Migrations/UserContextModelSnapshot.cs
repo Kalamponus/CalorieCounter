@@ -44,7 +44,7 @@ namespace CalorieCounter.Migrations
                     b.Property<int>("PhysicalActivityLevel")
                         .HasColumnType("integer");
 
-                    b.Property<float>("TargetWeight")
+                    b.Property<float?>("TargetWeight")
                         .HasColumnType("real");
 
                     b.Property<float>("Weight")

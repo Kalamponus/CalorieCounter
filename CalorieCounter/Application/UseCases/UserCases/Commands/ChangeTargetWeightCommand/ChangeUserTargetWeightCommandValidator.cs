@@ -7,7 +7,7 @@ namespace CalorieCounter.Application.UseCases.UserCases.Commands.Validators
         public ChangeUserTargetWeightCommandValidator()
         {
             RuleFor(x => x.Id).NotEmpty().WithMessage("Id cannot be empty");
-            RuleFor(x => x.TargetWeight).GreaterThan(0).WithMessage("Target weight must be greater than zero");
+            RuleFor(x => x.TargetWeight).PositiveFiniteOrNull().WithMessage("Target weight must be empty or a finite number greater than zero");
         }
     }
 }

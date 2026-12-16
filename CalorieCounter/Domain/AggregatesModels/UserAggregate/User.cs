@@ -17,32 +17,34 @@ namespace CalorieCounter.Domain.AggregatesModels
         public float Weight { get; private set; }
         public float Height { get; private set; }
         public PhysicalActivityLevel PhysicalActivityLevel { get; private set; }
-        public float TargetWeight { get; private set; }
+        public float? TargetWeight { get; private set; }
 
-        public static Result<User> RegisterNewUserData(Guid id, string name, int age, Gender gender, float height, float weight, PhysicalActivityLevel physicalActivityLevel)
+        public static Result<User> RegisterNewUserData(Guid id, string name, int age, Gender gender, float height, float weight, PhysicalActivityLevel physicalActivityLevel, float? targetWeight)
         {
-            List<IError> errors = ValidateData(name, age, gender, height, weight);
+            List<IError> errors = ValidateData(name, age, gender, height, weight, targetWeight);
 
             if (errors.Count > 0)
                 return Result.Fail(errors);
 
-            User user = new(id, name, age, gender, height, weight, physicalActivityLevel);
+            User user = new(id, name, age, gender, height, weight, physicalActivityLevel, targetWeight);
 
             return Result.Ok(user);
         }
 
-        private User(Guid id, string name, int age, Gender gender, float height, float weight, PhysicalActivityLevel physicalActivityLevel) : base(id)
+        private User(Guid id, string name, int age, Gender gender, float height, float weight, PhysicalActivityLevel physicalActivityLevel, float? targetWeight) : base(id)
         {
             Name = name;
             Age = age;
             Gender = gender;
             Height = height;
             Weight = weight;
+            PhysicalActivityLevel = physicalActivityLevel;
+            TargetWeight = targetWeight;
         }
 
-        public Result UpdateGeneralUserData(string name, int age, Gender gender, float height, float weight, PhysicalActivityLevel physicalActivityLevel)
+        public Result UpdateGeneralUserData(string name, int age, Gender gender, float height, float weight, PhysicalActivityLevel physicalActivityLevel, float? targetWeight)
         {
-            List<IError> errors = ValidateData(name, age, gender, height, weight);
+            List<IError> errors = ValidateData(name, age, gender, height, weight, targetWeight);
 
             if (errors.Count > 0)
                 return Result.Fail(errors);
@@ -53,6 +55,7 @@ namespace CalorieCounter.Domain.AggregatesModels
             Height = height;
             Weight = weight;
             PhysicalActivityLevel = physicalActivityLevel;
+            TargetWeight = targetWeight;
 
             return Result.Ok();
         }
@@ -79,20 +82,9 @@ namespace CalorieCounter.Domain.AggregatesModels
             return Result.Fail(errorMessage);
         }
 
-        public Result SetTargetWeight(float targetWeight)
+        public Result SetTargetWeight(float? targetWeight)
         {
-            List<IError> errors = [];
-
-            if (!ValidateWeight(targetWeight, out string errorMessage))
-                errors.Add(new Error(errorMessage));
-
-            float heightInMeters = Height / 100f;
-            float bmi = targetWeight / (heightInMeters * heightInMeters);
-
-            if (bmi < MinHealthyBodyMassIndex)
-                errors.Add(new Error("Target weight must be healthy."));
-
-            if (errors.Count > 0)
+            if (targetWeight is not null && !ValidateTargetWeight(targetWeight.Value, Height, out List<IError> errors))
                 return Result.Fail(errors);
 
             TargetWeight = targetWeight;
@@ -106,7 +98,7 @@ namespace CalorieCounter.Domain.AggregatesModels
             return Result.Ok();
         }
 
-        private static List<IError> ValidateData(string name, int age, Gender gender, float height, float weight)
+        private static List<IError> ValidateData(string name, int age, Gender gender, float height, float weight, float? targetWeight)
         {
             List<IError> errors = [];
 
@@ -121,6 +113,9 @@ namespace CalorieCounter.Domain.AggregatesModels
 
             if (!ValidateWeight(weight, out errorMessage))
                 errors.Add(new Error(errorMessage));
+
+            if (targetWeight is not null && !ValidateTargetWeight((float)targetWeight, height, out List<IError> targetWeightErrors))
+                errors.AddRange(targetWeightErrors);
 
             return errors;
         }
@@ -156,7 +151,7 @@ namespace CalorieCounter.Domain.AggregatesModels
         {
             errorMessage = string.Empty;
 
-            if (height <= 0 || height > MaxHeight)
+            if (!float.IsFinite(height) || height <= 0 || height > MaxHeight)
             {
                 errorMessage = $"Height must be greater than zero and less than or equal to {MaxHeight}.";
                 return false;
@@ -169,13 +164,29 @@ namespace CalorieCounter.Domain.AggregatesModels
         {
             errorMessage = string.Empty;
 
-            if (weight <= 0 || weight > MaxWeight)
+            if (!float.IsFinite(weight) || weight <= 0 || weight > MaxWeight)
             {
                 errorMessage = $"Weight must be greater than zero and less than or equal to {MaxWeight}.";
                 return false;
             }
 
             return true;
+        }
+
+        private static bool ValidateTargetWeight(float targetWeight, float height, out List<IError> errors)
+        {
+            errors = [];
+
+            if (!ValidateWeight(targetWeight, out string weightErrorMessage))
+                errors.Add(new Error(weightErrorMessage));
+
+            float heightInMeters = height / 100f;
+            float bmi = MathF.Round(targetWeight / (heightInMeters * heightInMeters), 1);
+
+            if (bmi < MinHealthyBodyMassIndex)
+                errors.Add(new Error("Target weight must be healthy."));
+
+            return errors.Count == 0;
         }
     }
 }
